@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// B2C Retail Store
+// ---------------------------------------------------------------------------
+model Product {
+  id             String      @id @default(cuid())
+  name           String
+  slug           String      @unique
+  description    String
+  price          Float
+  compareAtPrice Float?
+  category       String
+  imageUrl       String
+  colors         String      @default("[]") // JSON string array
+  sizes          String      @default("[]") // JSON string array
+  stock          Int         @default(50)
+  featured       Boolean     @default(false)
+  rating         Float       @default(4.8)
+  reviews        Int         @default(0)
+  createdAt      DateTime    @default(now())
+  orderItems     OrderItem[]
+}
+
+// ---------------------------------------------------------------------------
+// B2B Bulk Order RFQ (Request for Quote)
+// ---------------------------------------------------------------------------
+model QuoteRequest {
+  id             String   @id @default(cuid())
+  reference      String   @unique
+  companyName    String
+  contactName    String
+  email          String
+  phone          String
+  garmentType    String
+  printingMethod String
+  quantity       Int
+  printColors    Int?
+  fabricQuality  String?
+  placements     String?  // JSON string array
+  notes          String?
+  designFile     String?
+  estimateLow    Float?
+  estimateHigh   Float?
+  status         String   @default("new") // new | contacted | sampling | production | closed
+  createdAt      DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// B2C Orders (Cash on Delivery & Bank Transfer)
+// ---------------------------------------------------------------------------
+model Order {
+  id            String      @id @default(cuid())
+  reference     String      @unique
+  customerName  String
+  phone         String
+  email         String?
+  address       String
+  city          String
+  paymentMethod String // COD | BANK_TRANSFER
+  subtotal      Float
+  shipping      Float
+  total         Float
+  status        String      @default("pending") // pending | confirmed | shipped | delivered
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  imageUrl  String
+  size      String
+  color     String
+  quantity  Int
+  price     Float
+}
+
+// ---------------------------------------------------------------------------
+// Contact Page Messages
+// ---------------------------------------------------------------------------
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  createdAt DateTime @default(now())
+}
