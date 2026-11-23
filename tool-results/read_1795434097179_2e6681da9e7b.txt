@@ -1,0 +1,944 @@
+     1→'use client'
+     2→
+     3→import { useMemo, useRef, useState } from 'react'
+     4→import type { ChangeEvent, ReactNode } from 'react'
+     5→import { AnimatePresence, motion } from 'framer-motion'
+     6→import {
+     7→  ArrowLeft,
+     8→  ArrowRight,
+     9→  Award,
+    10→  BadgeCheck,
+    11→  Check,
+    12→  Droplets,
+    13→  FileCheck2,
+    14→  HardHat,
+    15→  Layers,
+    16→  Loader2,
+    17→  Package,
+    18→  Send,
+    19→  Shirt,
+    20→  Sparkles,
+    21→  UploadCloud,
+    22→  Wand2,
+    23→} from 'lucide-react'
+    24→import type { LucideIcon } from 'lucide-react'
+    25→import { toast } from 'sonner'
+    26→
+    27→import { Badge } from '@/components/ui/badge'
+    28→import { Button } from '@/components/ui/button'
+    29→import { Card } from '@/components/ui/card'
+    30→import { Input } from '@/components/ui/input'
+    31→import { Label } from '@/components/ui/label'
+    32→import { Progress } from '@/components/ui/progress'
+    33→import {
+    34→  Select,
+    35→  SelectContent,
+    36→  SelectItem,
+    37→  SelectTrigger,
+    38→  SelectValue,
+    39→} from '@/components/ui/select'
+    40→import { Textarea } from '@/components/ui/textarea'
+    41→import { useAppStore } from '@/lib/store'
+    42→import {
+    43→  estimateQuote,
+    44→  FABRIC_QUALITIES,
+    45→  GARMENT_TYPES,
+    46→  MOQ,
+    47→  PLACEMENT_OPTIONS,
+    48→  PRINT_METHODS,
+    49→  QUANTITY_PRESETS,
+    50→} from '@/lib/pricing'
+    51→import { formatPKR } from '@/lib/format'
+    52→import { cn } from '@/lib/utils'
+    53→
+    54→// ---------------------------------------------------------------------------
+    55→// Local types
+    56→// ---------------------------------------------------------------------------
+    57→
+    58→interface QuoteForm {
+    59→  companyName: string
+    60→  contactName: string
+    61→  email: string
+    62→  phone: string
+    63→  garmentType: string
+    64→  fabricQuality: string
+    65→  printingMethod: string
+    66→  quantity: string
+    67→  printColors: number
+    68→  placements: string[]
+    69→  notes: string
+    70→  designFile: string | null
+    71→  designFileName: string | null
+    72→}
+    73→
+    74→type FieldName =
+    75→  | 'companyName'
+    76→  | 'contactName'
+    77→  | 'email'
+    78→  | 'phone'
+    79→  | 'garmentType'
+    80→  | 'fabricQuality'
+    81→  | 'printingMethod'
+    82→  | 'quantity'
+    83→
+    84→interface QuoteSubmitResponse {
+    85→  success: boolean
+    86→  reference?: string
+    87→  error?: string
+    88→}
+    89→
+    90→interface UploadResponse {
+    91→  success: boolean
+    92→  url?: string
+    93→  error?: string
+    94→}
+    95→
+    96→// ---------------------------------------------------------------------------
+    97→// Constants
+    98→// ---------------------------------------------------------------------------
+    99→
+   100→const STEPS = ['Your Business', 'Garment & Fabric', 'Print & Quantity', 'Design & Review'] as const
+   101→
+   102→const GARMENT_ICONS: Record<string, LucideIcon> = {
+   103→  'T-Shirt': Shirt,
+   104→  'Polo': BadgeCheck,
+   105→  'Hoodie': Package,
+   106→  'Cap': HardHat,
+   107→  'Custom / Other': Wand2,
+   108→}
+   109→
+   110→const METHOD_ICONS: Record<string, LucideIcon> = {
+   111→  'Screen Printing': Layers,
+   112→  'Sublimation': Droplets,
+   113→  'Digital Heat Transfer (DTF)': Sparkles,
+   114→  'Embroidery': Award,
+   115→}
+   116→
+   117→const METHOD_DESCRIPTIONS: Record<string, string> = {
+   118→  'Screen Printing': 'Best for bold, high-volume runs (500+ pcs)',
+   119→  'Sublimation': 'All-over full-color prints, ideal for sportswear',
+   120→  'Digital Heat Transfer (DTF)': 'Photo-quality full-color, no color limits',
+   121→  'Embroidery': 'Premium stitched finish for corporate wear',
+   122→}
+   123→
+   124→const FABRIC_DESCRIPTIONS: Record<string, string> = {
+   125→  Economy: 'Budget-friendly, great for events',
+   126→  Standard: 'Our recommended daily driver',
+   127→  Premium: 'Heavyweight, retail-grade finish',
+   128→}
+   129→
+   130→const FULL_COLOR_METHODS = new Set(['Sublimation', 'Digital Heat Transfer (DTF)'])
+   131→
+   132→const PRINT_COLOR_OPTIONS = [1, 2, 3, 4, 5, 6]
+   133→
+   134→const EMAIL_REGEX = /^\S+@\S+\.\S+$/
+   135→const PHONE_REGEX = /^[0-9+\-\s]{10,15}$/
+   136→
+   137→const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+   138→
+   139→const INITIAL_FORM: QuoteForm = {
+   140→  companyName: '',
+   141→  contactName: '',
+   142→  email: '',
+   143→  phone: '',
+   144→  garmentType: '',
+   145→  fabricQuality: '',
+   146→  printingMethod: '',
+   147→  quantity: '',
+   148→  printColors: 1,
+   149→  placements: [],
+   150→  notes: '',
+   151→  designFile: null,
+   152→  designFileName: null,
+   153→}
+   154→
+   155→// ---------------------------------------------------------------------------
+   156→// Validation
+   157→// ---------------------------------------------------------------------------
+   158→
+   159→function validateBusiness(form: QuoteForm): Partial<Record<FieldName, string>> {
+   160→  const errors: Partial<Record<FieldName, string>> = {}
+   161→  if (!form.companyName.trim()) errors.companyName = 'Company or brand name is required'
+   162→  if (!form.contactName.trim()) errors.contactName = 'Your name is required'
+   163→  if (!EMAIL_REGEX.test(form.email.trim())) errors.email = 'Enter a valid email address'
+   164→  if (!PHONE_REGEX.test(form.phone.trim()))
+   165→    errors.phone = 'Enter a valid phone number (10–15 digits)'
+   166→  return errors
+   167→}
+   168→
+   169→function validateGarment(form: QuoteForm): Partial<Record<FieldName, string>> {
+   170→  const errors: Partial<Record<FieldName, string>> = {}
+   171→  if (!form.garmentType) errors.garmentType = 'Select a garment type'
+   172→  if (!form.fabricQuality) errors.fabricQuality = 'Select a fabric quality'
+   173→  return errors
+   174→}
+   175→
+   176→function validatePrint(form: QuoteForm): Partial<Record<FieldName, string>> {
+   177→  const errors: Partial<Record<FieldName, string>> = {}
+   178→  if (!form.printingMethod) errors.printingMethod = 'Select a printing method'
+   179→  if ((parseInt(form.quantity) || 0) < MOQ)
+   180→    errors.quantity = `Minimum order quantity is ${MOQ} pieces`
+   181→  return errors
+   182→}
+   183→
+   184→// ---------------------------------------------------------------------------
+   185→// Small building blocks
+   186→// ---------------------------------------------------------------------------
+   187→
+   188→interface FieldProps {
+   189→  id: string
+   190→  label: string
+   191→  error?: string
+   192→  required?: boolean
+   193→  children: ReactNode
+   194→}
+   195→
+   196→function Field({ id, label, error, required, children }: FieldProps) {
+   197→  return (
+   198→    <div className="space-y-2">
+   199→      <Label htmlFor={id}>
+   200→        {label}
+   201→        {required ? <span className="text-primary"> *</span> : null}
+   202→      </Label>
+   203→      {children}
+   204→      {error ? <p className="text-destructive text-xs mt-1">{error}</p> : null}
+   205→    </div>
+   206→  )
+   207→}
+   208→
+   209→function ReviewRow({ label, value }: { label: string; value: string }) {
+   210→  return (
+   211→    <div className="flex items-baseline justify-between gap-3">
+   212→      <span className="text-xs uppercase tracking-wide text-muted-foreground shrink-0">
+   213→        {label}
+   214→      </span>
+   215→      <span className="text-sm font-medium text-right min-w-0">{value}</span>
+   216→    </div>
+   217→  )
+   218→}
+   219→
+   220→// ---------------------------------------------------------------------------
+   221→// QuoteWizard
+   222→// ---------------------------------------------------------------------------
+   223→
+   224→export default function QuoteWizard() {
+   225→  const navigate = useAppStore((s) => s.navigate)
+   226→
+   227→  const [step, setStep] = useState(1)
+   228→  const [form, setForm] = useState<QuoteForm>(INITIAL_FORM)
+   229→  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({})
+   230→  const [attempted, setAttempted] = useState(false)
+   231→  const [submitting, setSubmitting] = useState(false)
+   232→  const [uploading, setUploading] = useState(false)
+   233→  const [reference, setReference] = useState<string | null>(null)
+   234→
+   235→  const fileInputRef = useRef<HTMLInputElement>(null)
+   236→  const topRef = useRef<HTMLDivElement>(null)
+   237→
+   238→  const fullColor = FULL_COLOR_METHODS.has(form.printingMethod)
+   239→
+   240→  const estimate = useMemo(
+   241→    () =>
+   242→      estimateQuote({
+   243→        garmentType: form.garmentType,
+   244→        printingMethod: form.printingMethod,
+   245→        quantity: parseInt(form.quantity) || 0,
+   246→        printColors: form.printColors,
+   247→        fabricQuality: form.fabricQuality,
+   248→        placements: form.placements,
+   249→      }),
+   250→    [
+   251→      form.garmentType,
+   252→      form.printingMethod,
+   253→      form.quantity,
+   254→      form.printColors,
+   255→      form.fabricQuality,
+   256→      form.placements,
+   257→    ]
+   258→  )
+   259→
+   260→  const errors = useMemo(
+   261→    () => ({ ...validateBusiness(form), ...validateGarment(form), ...validatePrint(form) }),
+   262→    [form]
+   263→  )
+   264→
+   265→  const errorFor = (field: FieldName): string | undefined =>
+   266→    attempted || touched[field] ? errors[field] : undefined
+   267→
+   268→  const setField = <K extends keyof QuoteForm>(key: K, value: QuoteForm[K]) => {
+   269→    setForm((prev) => ({ ...prev, [key]: value }))
+   270→  }
+   271→
+   272→  const markTouched = (field: FieldName) => {
+   273→    setTouched((prev) => ({ ...prev, [field]: true }))
+   274→  }
+   275→
+   276→  const goToStep = (next: number) => {
+   277→    setStep(next)
+   278→    setAttempted(false)
+   279→    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+   280→  }
+   281→
+   282→  const handleContinue = () => {
+   283→    setAttempted(true)
+   284→    const stepErrors =
+   285→      step === 1 ? validateBusiness(form) : step === 2 ? validateGarment(form) : validatePrint(form)
+   286→    if (Object.keys(stepErrors).length > 0) return
+   287→    goToStep(step + 1)
+   288→  }
+   289→
+   290→  const handleBack = () => {
+   291→    if (step > 1) goToStep(step - 1)
+   292→  }
+   293→
+   294→  const togglePlacement = (option: string) => {
+   295→    setForm((prev) => ({
+   296→      ...prev,
+   297→      placements: prev.placements.includes(option)
+   298→        ? prev.placements.filter((p) => p !== option)
+   299→        : [...prev.placements, option],
+   300→    }))
+   301→  }
+   302→
+   303→  const handleDesignFile = async (event: ChangeEvent<HTMLInputElement>) => {
+   304→    const file = event.target.files?.[0]
+   305→    event.target.value = ''
+   306→    if (!file) return
+   307→    if (file.size > MAX_UPLOAD_BYTES) {
+   308→      toast.error('File is too large — maximum upload size is 10MB.')
+   309→      return
+   310→    }
+   311→    setUploading(true)
+   312→    try {
+   313→      const body = new FormData()
+   314→      body.append('file', file)
+   315→      const res = await fetch('/api/upload', { method: 'POST', body })
+   316→      const data: UploadResponse = await res.json()
+   317→      if (res.ok && data.success && data.url) {
+   318→        setField('designFile', data.url)
+   319→        setField('designFileName', file.name)
+   320→        toast.success('Design file attached.')
+   321→      } else {
+   322→        toast.error(data.error ?? 'Upload failed — please try a different file.')
+   323→      }
+   324→    } catch {
+   325→      toast.error('Upload failed — please check your connection and try again.')
+   326→    } finally {
+   327→      setUploading(false)
+   328→    }
+   329→  }
+   330→
+   331→  const handleSubmit = async () => {
+   332→    setSubmitting(true)
+   333→    try {
+   334→      const res = await fetch('/api/quotes', {
+   335→        method: 'POST',
+   336→        headers: { 'Content-Type': 'application/json' },
+   337→        body: JSON.stringify({
+   338→          companyName: form.companyName.trim(),
+   339→          contactName: form.contactName.trim(),
+   340→          email: form.email.trim(),
+   341→          phone: form.phone.trim(),
+   342→          garmentType: form.garmentType,
+   343→          printingMethod: form.printingMethod,
+   344→          quantity: parseInt(form.quantity) || 0,
+   345→          printColors: form.printColors,
+   346→          fabricQuality: form.fabricQuality,
+   347→          placements: form.placements,
+   348→          notes: form.notes.trim() || undefined,
+   349→          designFile: form.designFile ?? undefined,
+   350→        }),
+   351→      })
+   352→      const data: QuoteSubmitResponse = await res.json()
+   353→      if (res.ok && data.success && data.reference) {
+   354→        setReference(data.reference)
+   355→        toast.success(`Quote request submitted — reference ${data.reference}`)
+   356→      } else {
+   357→        toast.error(data.error ?? 'Failed to submit quote request. Please try again.')
+   358→      }
+   359→    } catch {
+   360→      toast.error('Network error — please check your connection and try again.')
+   361→    } finally {
+   362→      setSubmitting(false)
+   363→    }
+   364→  }
+   365→
+   366→  // -------------------------------------------------------------------------
+   367→  // Success (submitted) state
+   368→  // -------------------------------------------------------------------------
+   369→
+   370→  if (reference) {
+   371→    return (
+   372→      <section className="grid-backdrop">
+   373→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+   374→          <motion.div
+   375→            initial={{ opacity: 0, y: 16 }}
+   376→            animate={{ opacity: 1, y: 0 }}
+   377→            transition={{ duration: 0.4 }}
+   378→            className="mx-auto max-w-xl"
+   379→          >
+   380→            <Card className="border-white/10 rounded-xl p-8 gap-6 items-center text-center">
+   381→              <BadgeCheck className="size-16 text-primary mx-auto" aria-hidden="true" />
+   382→              <h2 className="font-display uppercase text-3xl">Quote Request Received</h2>
+   383→              <p className="text-muted-foreground">
+   384→                Our bulk order team will contact you within 24 hours with a formal quotation.
+   385→              </p>
+   386→              <div>
+   387→                <p className="font-mono text-xl bg-primary/10 text-primary px-6 py-3 rounded-lg tracking-widest inline-block">
+   388→                  {reference}
+   389→                </p>
+   390→                <p className="text-xs text-muted-foreground mt-3">
+   391→                  Keep this reference for tracking.
+   392→                </p>
+   393→              </div>
+   394→              <div className="flex flex-col sm:flex-row justify-center gap-3 w-full">
+   395→                <Button variant="outline" onClick={() => navigate('home')}>
+   396→                  Back to Home
+   397→                </Button>
+   398→                <Button onClick={() => navigate('store')}>Shop Retail Drops</Button>
+   399→              </div>
+   400→            </Card>
+   401→          </motion.div>
+   402→        </div>
+   403→      </section>
+   404→    )
+   405→  }
+   406→
+   407→  // -------------------------------------------------------------------------
+   408→  // Wizard
+   409→  // -------------------------------------------------------------------------
+   410→
+   411→  return (
+   412→    <section className="grid-backdrop">
+   413→      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+   414→        <header className="text-center max-w-2xl mx-auto mb-10">
+   415→          <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">
+   416→            B2B Bulk Orders
+   417→          </p>
+   418→          <h1 className="font-display uppercase text-4xl mt-2">Request a Quote</h1>
+   419→          <p className="text-muted-foreground mt-3">
+   420→            Tell us what you need — get a live estimate instantly and a formal quote within 24
+   421→            hours.
+   422→          </p>
+   423→        </header>
+   424→
+   425→        <div ref={topRef}>
+   426→          <Card className="border-white/10 rounded-xl p-6 gap-5">
+   427→            {/* Progress header */}
+   428→            <div>
+   429→              <div className="hidden sm:flex items-center justify-between">
+   430→                {STEPS.map((label, index) => {
+   431→                  const number = index + 1
+   432→                  const done = number < step
+   433→                  const current = number === step
+   434→                  return (
+   435→                    <div key={label} className="flex items-center gap-2.5">
+   436→                      <span
+   437→                        className={cn(
+   438→                          'flex size-7 items-center justify-center rounded-full border text-xs font-semibold',
+   439→                          done && 'border-primary bg-primary text-primary-foreground',
+   440→                          current && 'border-primary text-primary',
+   441→                          !done && !current && 'border-white/15 text-muted-foreground'
+   442→                        )}
+   443→                        aria-current={current ? 'step' : undefined}
+   444→                      >
+   445→                        {done ? <Check className="size-3.5" aria-hidden="true" /> : number}
+   446→                      </span>
+   447→                      <span
+   448→                        className={cn(
+   449→                          'text-sm',
+   450→                          current && 'font-semibold text-primary',
+   451→                          done && 'text-foreground',
+   452→                          !done && !current && 'text-muted-foreground'
+   453→                        )}
+   454→                      >
+   455→                        {label}
+   456→                      </span>
+   457→                    </div>
+   458→                  )
+   459→                })}
+   460→              </div>
+   461→              <p className="text-xs text-muted-foreground sm:hidden">
+   462→                Step {step}/{STEPS.length}
+   463→              </p>
+   464→              <Progress
+   465→                value={(step / STEPS.length) * 100}
+   466→                className="h-2 mt-3"
+   467→                aria-label="Quote wizard progress"
+   468→              />
+   469→            </div>
+   470→
+   471→            {/* Step content */}
+   472→            <AnimatePresence mode="wait">
+   473→              <motion.div
+   474→                key={step}
+   475→                initial={{ opacity: 0, x: 24 }}
+   476→                animate={{ opacity: 1, x: 0 }}
+   477→                exit={{ opacity: 0, x: -24 }}
+   478→                transition={{ duration: 0.35 }}
+   479→              >
+   480→                {/* STEP 1 — Your Business */}
+   481→                {step === 1 && (
+   482→                  <div className="grid gap-5 sm:grid-cols-2">
+   483→                    <Field
+   484→                      id="quote-company"
+   485→                      label="Company / Brand Name"
+   486→                      required
+   487→                      error={errorFor('companyName')}
+   488→                    >
+   489→                      <Input
+   490→                        id="quote-company"
+   491→                        value={form.companyName}
+   492→                        onChange={(e) => setField('companyName', e.target.value)}
+   493→                        onBlur={() => markTouched('companyName')}
+   494→                        placeholder="e.g. Skyline Sportswear"
+   495→                        aria-invalid={Boolean(errorFor('companyName'))}
+   496→                      />
+   497→                    </Field>
+   498→                    <Field
+   499→                      id="quote-name"
+   500→                      label="Your Name"
+   501→                      required
+   502→                      error={errorFor('contactName')}
+   503→                    >
+   504→                      <Input
+   505→                        id="quote-name"
+   506→                        value={form.contactName}
+   507→                        onChange={(e) => setField('contactName', e.target.value)}
+   508→                        onBlur={() => markTouched('contactName')}
+   509→                        placeholder="e.g. Ahmed Raza"
+   510→                        aria-invalid={Boolean(errorFor('contactName'))}
+   511→                      />
+   512→                    </Field>
+   513→                    <Field id="quote-email" label="Email" required error={errorFor('email')}>
+   514→                      <Input
+   515→                        id="quote-email"
+   516→                        type="email"
+   517→                        value={form.email}
+   518→                        onChange={(e) => setField('email', e.target.value)}
+   519→                        onBlur={() => markTouched('email')}
+   520→                        placeholder="you@company.com"
+   521→                        aria-invalid={Boolean(errorFor('email'))}
+   522→                      />
+   523→                    </Field>
+   524→                    <Field id="quote-phone" label="Phone" required error={errorFor('phone')}>
+   525→                      <Input
+   526→                        id="quote-phone"
+   527→                        type="tel"
+   528→                        value={form.phone}
+   529→                        onChange={(e) => setField('phone', e.target.value)}
+   530→                        onBlur={() => markTouched('phone')}
+   531→                        placeholder="+92 3XX XXXXXXX"
+   532→                        aria-invalid={Boolean(errorFor('phone'))}
+   533→                      />
+   534→                    </Field>
+   535→                  </div>
+   536→                )}
+   537→
+   538→                {/* STEP 2 — Garment & Fabric */}
+   539→                {step === 2 && (
+   540→                  <div className="space-y-6">
+   541→                    <div className="space-y-2">
+   542→                      <Label>Garment type</Label>
+   543→                      <div
+   544→                        role="radiogroup"
+   545→                        aria-label="Garment type"
+   546→                        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+   547→                      >
+   548→                        {GARMENT_TYPES.map((type) => {
+   549→                          const Icon = GARMENT_ICONS[type] ?? Package
+   550→                          const selected = form.garmentType === type
+   551→                          return (
+   552→                            <button
+   553→                              key={type}
+   554→                              type="button"
+   555→                              role="radio"
+   556→                              aria-checked={selected}
+   557→                              onClick={() => setField('garmentType', type)}
+   558→                              className={cn(
+   559→                                'rounded-lg border p-4 text-center cursor-pointer transition-colors hover:border-primary/50',
+   560→                                selected ? 'border-primary bg-primary/10' : 'border-white/10'
+   561→                              )}
+   562→                            >
+   563→                              <Icon className="text-primary mx-auto size-6" aria-hidden="true" />
+   564→                              <span className="text-sm font-medium mt-2 block">{type}</span>
+   565→                            </button>
+   566→                          )
+   567→                        })}
+   568→                      </div>
+   569→                      {errorFor('garmentType') ? (
+   570→                        <p className="text-destructive text-xs mt-1">{errorFor('garmentType')}</p>
+   571→                      ) : null}
+   572→                    </div>
+   573→
+   574→                    <div className="space-y-2">
+   575→                      <Label>Fabric quality</Label>
+   576→                      <div
+   577→                        role="radiogroup"
+   578→                        aria-label="Fabric quality"
+   579→                        className="grid gap-3 sm:grid-cols-3"
+   580→                      >
+   581→                        {FABRIC_QUALITIES.map((quality) => {
+   582→                          const selected = form.fabricQuality === quality
+   583→                          return (
+   584→                            <button
+   585→                              key={quality}
+   586→                              type="button"
+   587→                              role="radio"
+   588→                              aria-checked={selected}
+   589→                              onClick={() => setField('fabricQuality', quality)}
+   590→                              className={cn(
+   591→                                'rounded-lg border p-4 text-left cursor-pointer transition-colors hover:border-primary/50',
+   592→                                selected ? 'border-primary bg-primary/10' : 'border-white/10'
+   593→                              )}
+   594→                            >
+   595→                              <span className="text-sm font-semibold block">{quality}</span>
+   596→                              <span className="text-xs text-muted-foreground mt-1 block">
+   597→                                {FABRIC_DESCRIPTIONS[quality] ?? ''}
+   598→                              </span>
+   599→                            </button>
+   600→                          )
+   601→                        })}
+   602→                      </div>
+   603→                      {errorFor('fabricQuality') ? (
+   604→                        <p className="text-destructive text-xs mt-1">{errorFor('fabricQuality')}</p>
+   605→                      ) : null}
+   606→                    </div>
+   607→                  </div>
+   608→                )}
+   609→
+   610→                {/* STEP 3 — Print & Quantity */}
+   611→                {step === 3 && (
+   612→                  <div className="space-y-6">
+   613→                    <div className="space-y-2">
+   614→                      <Label>Printing method</Label>
+   615→                      <div
+   616→                        role="radiogroup"
+   617→                        aria-label="Printing method"
+   618→                        className="space-y-3"
+   619→                      >
+   620→                        {PRINT_METHODS.map((method) => {
+   621→                          const Icon = METHOD_ICONS[method] ?? Layers
+   622→                          const selected = form.printingMethod === method
+   623→                          return (
+   624→                            <button
+   625→                              key={method}
+   626→                              type="button"
+   627→                              role="radio"
+   628→                              aria-checked={selected}
+   629→                              onClick={() => setField('printingMethod', method)}
+   630→                              className={cn(
+   631→                                'flex w-full items-start gap-3 rounded-lg border p-4 text-left cursor-pointer transition-colors hover:border-primary/50',
+   632→                                selected ? 'border-primary bg-primary/10' : 'border-white/10'
+   633→                              )}
+   634→                            >
+   635→                              <Icon
+   636→                                className={cn(
+   637→                                  'mt-0.5 size-5 shrink-0',
+   638→                                  selected ? 'text-primary' : 'text-muted-foreground'
+   639→                                )}
+   640→                                aria-hidden="true"
+   641→                              />
+   642→                              <span className="min-w-0">
+   643→                                <span className="text-sm font-medium block">{method}</span>
+   644→                                <span className="text-xs text-muted-foreground mt-0.5 block">
+   645→                                  {METHOD_DESCRIPTIONS[method] ?? ''}
+   646→                                </span>
+   647→                              </span>
+   648→                            </button>
+   649→                          )
+   650→                        })}
+   651→                      </div>
+   652→                      {errorFor('printingMethod') ? (
+   653→                        <p className="text-destructive text-xs mt-1">
+   654→                          {errorFor('printingMethod')}
+   655→                        </p>
+   656→                      ) : null}
+   657→                    </div>
+   658→
+   659→                    <div className="grid gap-5 sm:grid-cols-2">
+   660→                      <Field
+   661→                        id="quote-quantity"
+   662→                        label={`Quantity (min ${MOQ})`}
+   663→                        required
+   664→                        error={errorFor('quantity')}
+   665→                      >
+   666→                        <Input
+   667→                          id="quote-quantity"
+   668→                          type="number"
+   669→                          min={MOQ}
+   670→                          step="1"
+   671→                          inputMode="numeric"
+   672→                          placeholder="e.g. 500"
+   673→                          value={form.quantity}
+   674→                          onChange={(e) => setField('quantity', e.target.value)}
+   675→                          onBlur={() => markTouched('quantity')}
+   676→                          aria-invalid={Boolean(errorFor('quantity'))}
+   677→                        />
+   678→                        <div className="flex flex-wrap gap-2">
+   679→                          {QUANTITY_PRESETS.map((preset) => {
+   680→                            const selected = form.quantity === String(preset)
+   681→                            return (
+   682→                              <button
+   683→                                key={preset}
+   684→                                type="button"
+   685→                                aria-pressed={selected}
+   686→                                onClick={() => {
+   687→                                  setField('quantity', String(preset))
+   688→                                  markTouched('quantity')
+   689→                                }}
+   690→                                className={cn(
+   691→                                  'rounded-full border px-3 py-1.5 text-xs transition-colors',
+   692→                                  selected
+   693→                                    ? 'bg-primary text-primary-foreground border-primary'
+   694→                                    : 'border-white/15 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+   695→                                )}
+   696→                              >
+   697→                                {preset.toLocaleString('en-PK')}
+   698→                              </button>
+   699→                            )
+   700→                          })}
+   701→                        </div>
+   702→                      </Field>
+   703→
+   704→                      <Field id="quote-colors" label="Number of print colors">
+   705→                        <Select
+   706→                          value={String(form.printColors)}
+   707→                          onValueChange={(value) => setField('printColors', Number(value))}
+   708→                          disabled={fullColor}
+   709→                        >
+   710→                          <SelectTrigger id="quote-colors" className="w-full">
+   711→                            <SelectValue />
+   712→                          </SelectTrigger>
+   713→                          <SelectContent>
+   714→                            {PRINT_COLOR_OPTIONS.map((count) => (
+   715→                              <SelectItem key={count} value={String(count)}>
+   716→                                {count} {count === 1 ? 'color' : 'colors'}
+   717→                              </SelectItem>
+   718→                            ))}
+   719→                          </SelectContent>
+   720→                        </Select>
+   721→                        {fullColor ? (
+   722→                          <p className="text-xs text-muted-foreground">
+   723→                            Full-color methods don&apos;t need color counts — estimate ignores
+   724→                            this.
+   725→                          </p>
+   726→                        ) : null}
+   727→                      </Field>
+   728→                    </div>
+   729→
+   730→                    <div className="space-y-2">
+   731→                      <Label>Print placements (optional)</Label>
+   732→                      <div className="flex flex-wrap gap-2">
+   733→                        {PLACEMENT_OPTIONS.map((option) => {
+   734→                          const selected = form.placements.includes(option)
+   735→                          return (
+   736→                            <button
+   737→                              key={option}
+   738→                              type="button"
+   739→                              aria-pressed={selected}
+   740→                              onClick={() => togglePlacement(option)}
+   741→                              className={cn(
+   742→                                'rounded-full border px-4 py-2 text-xs font-medium transition-colors',
+   743→                                selected
+   744→                                  ? 'bg-primary text-primary-foreground border-primary'
+   745→                                  : 'border-white/15 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+   746→                              )}
+   747→                            >
+   748→                              {option}
+   749→                            </button>
+   750→                          )
+   751→                        })}
+   752→                      </div>
+   753→                    </div>
+   754→
+   755→                    {estimate.isValid ? (
+   756→                      <div className="rounded-lg bg-primary/10 border border-primary/30 p-4 flex flex-wrap justify-between gap-2 items-center">
+   757→                        <p className="text-sm">
+   758→                          Estimated{' '}
+   759→                          <span className="font-bold text-primary">
+   760→                            {formatPKR(estimate.perPiece)}/pc
+   761→                          </span>
+   762→                        </p>
+   763→                        <p className="text-sm">
+   764→                          Total:{' '}
+   765→                          <span className="font-semibold">
+   766→                            {formatPKR(estimate.totalLow)} – {formatPKR(estimate.totalHigh)}
+   767→                          </span>
+   768→                        </p>
+   769→                        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+   770→                          <Badge variant="secondary">
+   771→                            {estimate.discountPercent}% volume discount
+   772→                          </Badge>
+   773→                          <Badge variant="secondary">{estimate.tierDays} production</Badge>
+   774→                        </div>
+   775→                      </div>
+   776→                    ) : null}
+   777→                  </div>
+   778→                )}
+   779→
+   780→                {/* STEP 4 — Design & Review */}
+   781→                {step === 4 && (
+   782→                  <div className="space-y-6">
+   783→                    <div className="space-y-2">
+   784→                      <Label htmlFor="quote-design">Design file (optional)</Label>
+   785→                      <input
+   786→                        ref={fileInputRef}
+   787→                        id="quote-design"
+   788→                        type="file"
+   789→                        accept=".png,.jpg,.jpeg,.webp,.pdf,.ai,.psd,.svg,.zip"
+   790→                        className="sr-only"
+   791→                        aria-label="Design file upload"
+   792→                        onChange={handleDesignFile}
+   793→                        disabled={uploading}
+   794→                      />
+   795→                      <label
+   796→                        htmlFor="quote-design"
+   797→                        aria-disabled={uploading}
+   798→                        className={cn(
+   799→                          'block rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-colors',
+   800→                          uploading
+   801→                            ? 'border-primary/30 opacity-70 cursor-wait'
+   802→                            : 'border-white/15 hover:border-primary/50'
+   803→                        )}
+   804→                      >
+   805→                        <UploadCloud
+   806→                          className="mx-auto text-muted-foreground size-8"
+   807→                          aria-hidden="true"
+   808→                        />
+   809→                        <span className="mt-2 block text-sm font-medium">
+   810→                          {uploading ? 'Uploading…' : 'Upload your design file'}
+   811→                        </span>
+   812→                        <span className="mt-1 block text-xs text-muted-foreground">
+   813→                          PNG, JPG, PDF, AI, PSD — up to 10MB
+   814→                        </span>
+   815→                      </label>
+   816→                      {uploading ? (
+   817→                        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-muted/50 px-4 py-3">
+   818→                          <Loader2
+   819→                            className="size-4 animate-spin text-primary shrink-0"
+   820→                            aria-hidden="true"
+   821→                          />
+   822→                          <span className="text-sm text-muted-foreground">Uploading design…</span>
+   823→                        </div>
+   824→                      ) : form.designFileName ? (
+   825→                        <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+   826→                          <FileCheck2
+   827→                            className="size-4 text-primary shrink-0"
+   828→                            aria-hidden="true"
+   829→                          />
+   830→                          <span className="text-sm font-medium truncate min-w-0 flex-1">
+   831→                            {form.designFileName}
+   832→                          </span>
+   833→                          <Badge>Attached</Badge>
+   834→                        </div>
+   835→                      ) : null}
+   836→                    </div>
+   837→
+   838→                    <Field id="quote-notes" label="Notes (optional)">
+   839→                      <Textarea
+   840→                        id="quote-notes"
+   841→                        rows={5}
+   842→                        placeholder="Fabric preferences, deadlines, delivery city, etc."
+   843→                        value={form.notes}
+   844→                        onChange={(e) => setField('notes', e.target.value)}
+   845→                      />
+   846→                    </Field>
+   847→
+   848→                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 grid gap-4 sm:grid-cols-2">
+   849→                      <div className="space-y-3">
+   850→                        <ReviewRow label="Garment" value={form.garmentType || '—'} />
+   851→                        <ReviewRow label="Method" value={form.printingMethod || '—'} />
+   852→                        <ReviewRow
+   853→                          label="Quantity"
+   854→                          value={
+   855→                            form.quantity
+   856→                              ? `${(parseInt(form.quantity) || 0).toLocaleString('en-PK')} pcs`
+   857→                              : '—'
+   858→                          }
+   859→                        />
+   860→                        <ReviewRow label="Fabric" value={form.fabricQuality || '—'} />
+   861→                        <ReviewRow
+   862→                          label="Placements"
+   863→                          value={form.placements.length ? form.placements.join(', ') : '—'}
+   864→                        />
+   865→                        <ReviewRow
+   866→                          label="Colors"
+   867→                          value={
+   868→                            fullColor
+   869→                              ? 'Full color'
+   870→                              : `${form.printColors} ${form.printColors === 1 ? 'color' : 'colors'}`
+   871→                          }
+   872→                        />
+   873→                      </div>
+   874→                      <div className="space-y-3 sm:border-l sm:border-white/10 sm:pl-6">
+   875→                        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+   876→                          Estimated cost
+   877→                        </p>
+   878→                        {estimate.isValid ? (
+   879→                          <>
+   880→                            <p className="text-2xl font-bold text-ink-gradient">
+   881→                              {formatPKR(estimate.totalLow)} – {formatPKR(estimate.totalHigh)}
+   882→                            </p>
+   883→                            <ReviewRow label="Per piece" value={formatPKR(estimate.perPiece)} />
+   884→                            <ReviewRow
+   885→                              label="Volume discount"
+   886→                              value={`${estimate.discountPercent}%`}
+   887→                            />
+   888→                            <ReviewRow label="Production time" value={estimate.tierDays} />
+   889→                            <p className="text-xs text-muted-foreground italic">
+   890→                              Final quote confirmed by our team within 24 hours.
+   891→                            </p>
+   892→                          </>
+   893→                        ) : (
+   894→                          <p className="text-sm text-destructive">
+   895→                            Complete steps 2–3 to see your estimate.
+   896→                          </p>
+   897→                        )}
+   898→                      </div>
+   899→                    </div>
+   900→                  </div>
+   901→                )}
+   902→              </motion.div>
+   903→            </AnimatePresence>
+   904→
+   905→            {/* Footer navigation */}
+   906→            <div className="sticky bottom-0 z-10 -mx-6 -mb-6 px-6 pb-6 pt-4 flex justify-between gap-3 bg-card">
+   907→              <Button type="button" variant="outline" onClick={handleBack} disabled={step === 1}>
+   908→                <ArrowLeft className="size-4" aria-hidden="true" />
+   909→                Back
+   910→              </Button>
+   911→              {step < STEPS.length ? (
+   912→                <Button type="button" onClick={handleContinue}>
+   913→                  Continue
+   914→                  <ArrowRight className="size-4" aria-hidden="true" />
+   915→                </Button>
+   916→              ) : (
+   917→                <Button
+   918→                  type="button"
+   919→                  onClick={handleSubmit}
+   920→                  disabled={submitting}
+   921→                  className="glow-primary"
+   922→                  size="lg"
+   923→                >
+   924→                  {submitting ? (
+   925→                    <>
+   926→                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+   927→                      Submitting…
+   928→                    </>
+   929→                  ) : (
+   930→                    <>
+   931→                      <Send className="size-4" aria-hidden="true" />
+   932→                      Submit Quote Request
+   933→                    </>
+   934→                  )}
+   935→                </Button>
+   936→              )}
+   937→            </div>
+   938→          </Card>
+   939→        </div>
+   940→      </div>
+   941→    </section>
+   942→  )
+   943→}
+   944→

@@ -30,9 +30,9 @@ export default function CartDrawer() {
 
   return (
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
-      <SheetContent className="w-full gap-0 border-white/10 bg-background p-0 sm:max-w-md">
-        <SheetHeader className="border-b border-white/10 p-4">
-          <SheetTitle className="font-display uppercase">Your Cart</SheetTitle>
+      <SheetContent className="w-full gap-0 border-l border-border bg-background p-0 sm:max-w-md">
+        <SheetHeader className="border-b border-border p-4">
+          <SheetTitle className="text-lg font-bold tracking-tight">Your Cart</SheetTitle>
           <SheetDescription className="sr-only">
             Review the items in your cart and proceed to checkout.
           </SheetDescription>
@@ -49,10 +49,10 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="custom-scrollbar flex-1 divide-y divide-white/5 space-y-4 overflow-y-auto p-4">
+            <ul className="custom-scrollbar flex-1 divide-y divide-border space-y-4 overflow-y-auto p-4">
               {items.map((item) => (
                 <li key={`${item.productId}-${item.size}-${item.color}`} className="flex gap-3">
-                  <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-white/10">
+                  <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-border">
                     <Image
                       src={item.imageUrl}
                       alt={item.name}
@@ -114,7 +114,7 @@ export default function CartDrawer() {
               ))}
             </ul>
 
-            <div className="space-y-3 border-t border-white/10 p-4">
+            <div className="space-y-3 border-t border-border p-4">
               {remaining > 0 ? (
                 <div className="space-y-2">
                   <p className="text-xs text-muted-foreground">
@@ -139,7 +139,7 @@ export default function CartDrawer() {
 
               <Button
                 size="lg"
-                className="w-full font-semibold uppercase tracking-wide"
+                className="w-full font-semibold"
                 onClick={() => navigate('checkout')}
               >
                 Proceed to Checkout <ArrowRight className="size-4" />

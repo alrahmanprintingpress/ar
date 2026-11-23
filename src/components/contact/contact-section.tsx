@@ -76,7 +76,7 @@ const WHATSAPP_LINK = `https://wa.me/${COMPANY.whatsapp}?text=${encodeURICompone
   'Hi Al-Rahman Printing Press! I have an inquiry.'
 )}`
 
-const TEL_LINK = `tel:${COMPANY.phoneDisplay.replace(/\s/g, '')}`
+const TEL_LINK = `tel:${COMPANY.phoneDial}`
 
 const INITIAL_CONTACT_FORM: ContactForm = {
   name: '',
@@ -113,7 +113,7 @@ function InfoCard({ icon: Icon, label, value, href, className }: InfoCardProps) 
   )
 
   const base = cn(
-    'flex items-start gap-3 rounded-xl border border-white/10 bg-card p-5 transition-colors min-w-0',
+    'flex items-start gap-3 rounded-xl border border-border bg-card p-5 transition-colors min-w-0',
     href && 'group cursor-pointer hover:border-primary/40',
     className
   )
@@ -218,13 +218,13 @@ export default function ContactSection() {
   }
 
   return (
-    <section className="grid-backdrop">
+    <section className="bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <header className="text-center max-w-2xl mx-auto mb-10">
           <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">
             Get in Touch
           </p>
-          <h1 className="font-display uppercase text-4xl mt-2">Contact the Press</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Contact the Press</h1>
           <p className="text-muted-foreground mt-3">
             Questions, custom projects, or partnership inquiries — we reply fast.
           </p>
@@ -261,7 +261,7 @@ export default function ContactSection() {
               />
             </div>
 
-            <div className="rounded-xl overflow-hidden border border-white/10">
+            <div className="rounded-xl overflow-hidden border border-border">
               <iframe
                 src={COMPANY.mapEmbed}
                 title="Al-Rahman Printing Press location"
@@ -280,8 +280,8 @@ export default function ContactSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            <Card className="border-white/10 rounded-xl p-6 gap-5">
-              <h2 className="font-display uppercase text-xl">Send Us a Message</h2>
+            <Card className="border-border rounded-xl p-6 gap-5">
+              <h2 className="text-xl font-bold tracking-tight">Send Us a Message</h2>
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <ContactField
@@ -354,7 +354,7 @@ export default function ContactSection() {
                   />
                 </ContactField>
 
-                <Button type="submit" className="w-full uppercase" disabled={sending}>
+                <Button type="submit" className="w-full font-semibold" disabled={sending}>
                   {sending ? (
                     <>
                       <Loader2 className="size-4 animate-spin" aria-hidden="true" />

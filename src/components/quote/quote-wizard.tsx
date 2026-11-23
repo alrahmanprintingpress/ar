@@ -369,7 +369,7 @@ export default function QuoteWizard() {
 
   if (reference) {
     return (
-      <section className="grid-backdrop">
+      <section className="bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -377,9 +377,9 @@ export default function QuoteWizard() {
             transition={{ duration: 0.4 }}
             className="mx-auto max-w-xl"
           >
-            <Card className="border-white/10 rounded-xl p-8 gap-6 items-center text-center">
+            <Card className="border-border rounded-xl p-8 gap-6 items-center text-center">
               <BadgeCheck className="size-16 text-primary mx-auto" aria-hidden="true" />
-              <h2 className="font-display uppercase text-3xl">Quote Request Received</h2>
+              <h2 className="text-3xl font-bold tracking-tight">Quote Request Received</h2>
               <p className="text-muted-foreground">
                 Our bulk order team will contact you within 24 hours with a formal quotation.
               </p>
@@ -409,13 +409,13 @@ export default function QuoteWizard() {
   // -------------------------------------------------------------------------
 
   return (
-    <section className="grid-backdrop">
+    <section className="bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <header className="text-center max-w-2xl mx-auto mb-10">
           <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">
             B2B Bulk Orders
           </p>
-          <h1 className="font-display uppercase text-4xl mt-2">Request a Quote</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Request a Quote</h1>
           <p className="text-muted-foreground mt-3">
             Tell us what you need — get a live estimate instantly and a formal quote within 24
             hours.
@@ -423,7 +423,7 @@ export default function QuoteWizard() {
         </header>
 
         <div ref={topRef}>
-          <Card className="border-white/10 rounded-xl p-6 gap-5">
+          <Card className="border-border rounded-xl p-6 gap-5">
             {/* Progress header */}
             <div>
               <div className="hidden sm:flex items-center justify-between">
@@ -436,9 +436,9 @@ export default function QuoteWizard() {
                       <span
                         className={cn(
                           'flex size-7 items-center justify-center rounded-full border text-xs font-semibold',
-                          done && 'border-primary bg-primary text-primary-foreground',
-                          current && 'border-primary text-primary',
-                          !done && !current && 'border-white/15 text-muted-foreground'
+                          done && 'border-primary/30 bg-primary/10 text-primary',
+                          current && 'border-primary bg-primary text-primary-foreground',
+                          !done && !current && 'border-border bg-muted text-muted-foreground'
                         )}
                         aria-current={current ? 'step' : undefined}
                       >
@@ -557,7 +557,7 @@ export default function QuoteWizard() {
                               onClick={() => setField('garmentType', type)}
                               className={cn(
                                 'rounded-lg border p-4 text-center cursor-pointer transition-colors hover:border-primary/50',
-                                selected ? 'border-primary bg-primary/10' : 'border-white/10'
+                                selected ? 'border-primary bg-primary/5' : 'border-border bg-card'
                               )}
                             >
                               <Icon className="text-primary mx-auto size-6" aria-hidden="true" />
@@ -589,7 +589,7 @@ export default function QuoteWizard() {
                               onClick={() => setField('fabricQuality', quality)}
                               className={cn(
                                 'rounded-lg border p-4 text-left cursor-pointer transition-colors hover:border-primary/50',
-                                selected ? 'border-primary bg-primary/10' : 'border-white/10'
+                                selected ? 'border-primary bg-primary/5' : 'border-border bg-card'
                               )}
                             >
                               <span className="text-sm font-semibold block">{quality}</span>
@@ -629,7 +629,7 @@ export default function QuoteWizard() {
                               onClick={() => setField('printingMethod', method)}
                               className={cn(
                                 'flex w-full items-start gap-3 rounded-lg border p-4 text-left cursor-pointer transition-colors hover:border-primary/50',
-                                selected ? 'border-primary bg-primary/10' : 'border-white/10'
+                                selected ? 'border-primary bg-primary/5' : 'border-border bg-card'
                               )}
                             >
                               <Icon
@@ -691,7 +691,7 @@ export default function QuoteWizard() {
                                   'rounded-full border px-3 py-1.5 text-xs transition-colors',
                                   selected
                                     ? 'bg-primary text-primary-foreground border-primary'
-                                    : 'border-white/15 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                                    : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
                                 )}
                               >
                                 {preset.toLocaleString('en-PK')}
@@ -742,7 +742,7 @@ export default function QuoteWizard() {
                                 'rounded-full border px-4 py-2 text-xs font-medium transition-colors',
                                 selected
                                   ? 'bg-primary text-primary-foreground border-primary'
-                                  : 'border-white/15 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                                  : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
                               )}
                             >
                               {option}
@@ -753,7 +753,7 @@ export default function QuoteWizard() {
                     </div>
 
                     {estimate.isValid ? (
-                      <div className="rounded-lg bg-primary/10 border border-primary/30 p-4 flex flex-wrap justify-between gap-2 items-center">
+                      <div className="rounded-xl border border-border bg-muted/60 p-4 flex flex-wrap justify-between gap-2 items-center">
                         <p className="text-sm">
                           Estimated{' '}
                           <span className="font-bold text-primary">
@@ -799,7 +799,7 @@ export default function QuoteWizard() {
                           'block rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-colors',
                           uploading
                             ? 'border-primary/30 opacity-70 cursor-wait'
-                            : 'border-white/15 hover:border-primary/50'
+                            : 'border-border bg-card hover:border-primary/50'
                         )}
                       >
                         <UploadCloud
@@ -814,7 +814,7 @@ export default function QuoteWizard() {
                         </span>
                       </label>
                       {uploading ? (
-                        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-muted/50 px-4 py-3">
+                        <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/60 px-4 py-3">
                           <Loader2
                             className="size-4 animate-spin text-primary shrink-0"
                             aria-hidden="true"
@@ -845,7 +845,7 @@ export default function QuoteWizard() {
                       />
                     </Field>
 
-                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border border-border bg-muted/60 p-6 grid gap-4 sm:grid-cols-2">
                       <div className="space-y-3">
                         <ReviewRow label="Garment" value={form.garmentType || '—'} />
                         <ReviewRow label="Method" value={form.printingMethod || '—'} />
@@ -871,13 +871,13 @@ export default function QuoteWizard() {
                           }
                         />
                       </div>
-                      <div className="space-y-3 sm:border-l sm:border-white/10 sm:pl-6">
+                      <div className="space-y-3 sm:border-l sm:border-border sm:pl-6">
                         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
                           Estimated cost
                         </p>
                         {estimate.isValid ? (
                           <>
-                            <p className="text-2xl font-bold text-ink-gradient">
+                            <p className="text-2xl font-bold text-primary">
                               {formatPKR(estimate.totalLow)} – {formatPKR(estimate.totalHigh)}
                             </p>
                             <ReviewRow label="Per piece" value={formatPKR(estimate.perPiece)} />
@@ -918,7 +918,7 @@ export default function QuoteWizard() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="glow-primary"
+                  className="font-semibold"
                   size="lg"
                 >
                   {submitting ? (

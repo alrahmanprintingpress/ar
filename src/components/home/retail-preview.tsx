@@ -29,10 +29,10 @@ export default function RetailPreview({ products }: RetailPreviewProps) {
           transition={{ duration: 0.55, ease: 'easeOut' }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             B2C Retail Store
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Fresh Drops — Limited Runs
           </h2>
           <p className="mt-4 text-muted-foreground">
@@ -54,7 +54,7 @@ export default function RetailPreview({ products }: RetailPreviewProps) {
               type="button"
               onClick={() => navigate('product', product.id)}
               aria-label={`View ${product.name} in the retail store`}
-              className="group relative cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-card text-left transition-transform hover:scale-[1.02]"
+              className="group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card text-left transition hover:border-primary/40 hover:shadow-md"
             >
               <div className="relative aspect-square overflow-hidden">
                 <Image
@@ -109,7 +109,7 @@ export default function RetailPreview({ products }: RetailPreviewProps) {
             variant="outline"
             size="lg"
             onClick={() => navigate('store')}
-            className="font-semibold uppercase tracking-wide"
+            className="font-semibold"
           >
             Browse the full store
             <ArrowRight aria-hidden="true" />

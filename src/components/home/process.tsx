@@ -58,10 +58,10 @@ export default function Process() {
           transition={{ duration: 0.55, ease: 'easeOut' }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             How It Works
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             From Artwork To Aisle
           </h2>
         </motion.div>
@@ -69,7 +69,7 @@ export default function Process() {
         <div className="relative mt-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-16 right-16 top-12 hidden border-t border-dashed border-white/10 lg:block"
+            className="pointer-events-none absolute left-16 right-16 top-12 hidden border-t border-dashed border-border lg:block"
           />
           <motion.div
             variants={container}
@@ -82,18 +82,18 @@ export default function Process() {
               <motion.div
                 key={step.number}
                 variants={fadeUp}
-                className="relative rounded-xl border border-white/10 bg-card/40 p-6"
+                className="relative rounded-xl border border-border bg-card p-6"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute right-4 top-2 select-none font-display text-6xl font-bold text-white/10"
+                  className="absolute right-4 top-2 select-none font-display text-6xl font-bold text-foreground/10"
                 >
                   {step.number}
                 </span>
                 <div className="relative flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <step.icon aria-hidden="true" className="size-5" />
                 </div>
-                <h3 className="relative mt-4 font-display text-lg font-bold uppercase">
+                <h3 className="relative mt-4 text-lg font-bold">
                   {step.title}
                 </h3>
                 <p className="relative mt-2 text-sm text-muted-foreground">{step.copy}</p>

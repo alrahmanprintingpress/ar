@@ -10,6 +10,7 @@ import Process from './process'
 import B2bBanner from './b2b-banner'
 import RetailPreview from './retail-preview'
 import Testimonials from './testimonials'
+import CeoMessage from './ceo-message'
 import CtaBanner from './cta-banner'
 
 export default function HomePage({ products }: { products: Product[] }) {
@@ -22,6 +23,7 @@ export default function HomePage({ products }: { products: Product[] }) {
       <Process />
       <B2bBanner />
       <RetailPreview products={products} />
+      <CeoMessage />
       <Testimonials />
       <CtaBanner />
     </main>

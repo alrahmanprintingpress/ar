@@ -71,10 +71,10 @@ export default function Services() {
           transition={{ duration: 0.55, ease: 'easeOut' }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             What We Do
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Industrial-Grade Printing Services
           </h2>
           <p className="mt-4 text-muted-foreground">
@@ -94,12 +94,12 @@ export default function Services() {
             <motion.div
               key={service.title}
               variants={fadeUp}
-              className="flex h-full flex-col rounded-xl border border-white/10 bg-card p-6 transition hover:border-primary/40 sm:col-span-1"
+              className="flex h-full flex-col rounded-xl border border-border bg-card p-6 transition hover:border-primary/40 hover:shadow-md sm:col-span-1"
             >
               <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <service.icon aria-hidden="true" className="size-6" />
               </div>
-              <h3 className="mt-4 font-display text-xl font-bold uppercase">{service.title}</h3>
+              <h3 className="mt-4 text-xl font-bold tracking-tight">{service.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{service.description}</p>
               <ul className="mt-4 space-y-2">
                 {service.bullets.map((bullet) => (

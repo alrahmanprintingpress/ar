@@ -41,10 +41,10 @@ export default function Testimonials() {
           transition={{ duration: 0.55, ease: 'easeOut' }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             Trusted By
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Client Stories
           </h2>
         </motion.div>
@@ -57,7 +57,7 @@ export default function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.55, ease: 'easeOut', delay: index * 0.1 }}
-              className="flex h-full flex-col rounded-xl border border-white/10 bg-card p-6"
+              className="flex h-full flex-col rounded-xl border border-border bg-card p-6"
             >
               <Quote aria-hidden="true" className="size-7 text-primary" />
               <div
@@ -76,7 +76,7 @@ export default function Testimonials() {
               <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-foreground/80">
                 {testimonial.quote}
               </blockquote>
-              <figcaption className="mt-4 border-t border-white/10 pt-4">
+              <figcaption className="mt-4 border-t border-border pt-4">
                 <p className="text-sm font-semibold">{testimonial.name}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">{testimonial.role}</p>
               </figcaption>

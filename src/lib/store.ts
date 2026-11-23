@@ -8,6 +8,10 @@ interface AppState {
   activeProductId: string | null
   navigate: (view: View, productId?: string) => void
 
+  // Retail store search (shared between the header search bar and the store view)
+  storeSearch: string
+  setStoreSearch: (query: string) => void
+
   // Cart drawer
   cartOpen: boolean
   setCartOpen: (open: boolean) => void
@@ -30,6 +34,9 @@ export const useAppStore = create<AppState>()(
       activeProductId: null,
       navigate: (view, productId) =>
         set({ view, activeProductId: productId ?? null, cartOpen: false }),
+
+      storeSearch: '',
+      setStoreSearch: (query) => set({ storeSearch: query }),
 
       cartOpen: false,
       setCartOpen: (open) => set({ cartOpen: open }),

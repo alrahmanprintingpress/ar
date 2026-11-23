@@ -144,16 +144,16 @@ export default function CheckoutView() {
         transition={{ duration: 0.4 }}
         className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
       >
-        <div className="mx-auto max-w-lg space-y-5 rounded-xl border border-white/10 bg-card p-8 text-center">
+        <div className="mx-auto max-w-lg space-y-5 rounded-xl border border-border bg-card p-8 text-center">
           <BadgeCheck className="mx-auto size-14 text-primary" />
-          <h2 className="font-display text-3xl uppercase">Order Placed</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Order Placed</h2>
           <p className="text-sm text-muted-foreground">We&apos;ll call you to confirm shortly.</p>
           <p className="rounded-lg bg-primary/10 px-4 py-2 font-mono text-lg tracking-widest text-primary">
             {reference}
           </p>
 
           {paidVia === 'BANK_TRANSFER' && (
-            <div className="space-y-2 rounded-lg border border-white/10 bg-background p-4 text-left">
+            <div className="space-y-2 rounded-lg border border-border bg-muted/60 p-4 text-left">
               <p className="text-sm font-semibold uppercase tracking-wide">Bank Transfer Details</p>
               {BANK_ROWS.map((row) => (
                 <div key={row.label} className="flex justify-between gap-4 text-sm">
@@ -187,7 +187,7 @@ export default function CheckoutView() {
         className="flex w-full flex-col items-center justify-center gap-4 px-4 py-24 text-center"
       >
         <ShoppingBag className="size-12 text-muted-foreground/40" />
-        <p className="font-display text-2xl uppercase">Your cart is empty</p>
+        <p className="text-2xl font-bold tracking-tight">Your cart is empty</p>
         <p className="text-sm text-muted-foreground">Add a drop to your cart before checking out.</p>
         <Button onClick={() => navigate('store')}>Shop the store</Button>
       </motion.div>
@@ -205,7 +205,7 @@ export default function CheckoutView() {
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Checkout</p>
-          <h1 className="font-display text-4xl uppercase">Almost There</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Almost There</h1>
           <p className="text-sm text-muted-foreground">
             Confirm your delivery details and place your order — pay cash or bank transfer.
           </p>
@@ -214,8 +214,8 @@ export default function CheckoutView() {
         <form onSubmit={handleSubmit} noValidate className="grid gap-8 lg:grid-cols-5">
           {/* Left: form */}
           <div className="space-y-6 lg:col-span-3">
-            <section className="space-y-5 rounded-xl border border-white/10 bg-card p-6">
-              <h2 className="font-display text-lg uppercase">Contact &amp; Delivery</h2>
+            <section className="space-y-5 rounded-xl border border-border bg-card p-6">
+              <h2 className="text-lg font-bold tracking-tight">Contact &amp; Delivery</h2>
 
               <div className="space-y-2">
                 <Label htmlFor="checkout-name">Full Name *</Label>
@@ -294,8 +294,8 @@ export default function CheckoutView() {
               </div>
             </section>
 
-            <section className="space-y-4 rounded-xl border border-white/10 bg-card p-6">
-              <h2 className="font-display text-lg uppercase">Payment Method</h2>
+            <section className="space-y-4 rounded-xl border border-border bg-card p-6">
+              <h2 className="text-lg font-bold tracking-tight">Payment Method</h2>
               <RadioGroup
                 value={paymentMethod}
                 onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
@@ -307,7 +307,7 @@ export default function CheckoutView() {
                     'flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors',
                     paymentMethod === 'COD'
                       ? 'border-primary bg-primary/5'
-                      : 'border-white/10 hover:border-white/25'
+                      : 'border-border hover:border-primary/50'
                   )}
                 >
                   <RadioGroupItem value="COD" id="pay-cod" className="mt-0.5" />
@@ -326,7 +326,7 @@ export default function CheckoutView() {
                     'flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors',
                     paymentMethod === 'BANK_TRANSFER'
                       ? 'border-primary bg-primary/5'
-                      : 'border-white/10 hover:border-white/25'
+                      : 'border-border hover:border-primary/50'
                   )}
                 >
                   <RadioGroupItem value="BANK_TRANSFER" id="pay-bank" className="mt-0.5" />
@@ -344,13 +344,13 @@ export default function CheckoutView() {
 
           {/* Right: summary */}
           <aside className="lg:col-span-2">
-            <div className="space-y-4 rounded-xl border border-white/10 bg-card p-6 lg:sticky lg:top-24">
-              <h2 className="font-display text-lg uppercase">Order Summary</h2>
+            <div className="space-y-4 rounded-xl border border-border bg-card p-6 lg:sticky lg:top-24">
+              <h2 className="text-lg font-bold tracking-tight">Order Summary</h2>
 
               <div className="custom-scrollbar max-h-56 space-y-3 overflow-y-auto pr-1">
                 {items.map((item) => (
                   <div key={`${item.productId}-${item.size}-${item.color}`} className="flex items-center gap-3">
-                    <div className="relative size-14 shrink-0 overflow-hidden rounded-md border border-white/10">
+                    <div className="relative size-14 shrink-0 overflow-hidden rounded-md border border-border">
                       <Image
                         src={item.imageUrl}
                         alt={item.name}
@@ -372,7 +372,7 @@ export default function CheckoutView() {
                 ))}
               </div>
 
-              <Separator className="bg-white/10" />
+              <Separator className="bg-border" />
 
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Subtotal</span>
@@ -387,7 +387,7 @@ export default function CheckoutView() {
                 )}
               </div>
 
-              <Separator className="bg-white/10" />
+              <Separator className="bg-border" />
 
               <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
@@ -398,7 +398,7 @@ export default function CheckoutView() {
                 type="submit"
                 size="lg"
                 disabled={submitting}
-                className="glow-primary w-full font-semibold uppercase tracking-wide"
+                className="w-full font-semibold"
               >
                 {submitting ? (
                   <>

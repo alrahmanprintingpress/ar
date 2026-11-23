@@ -34,18 +34,12 @@ export default function B2bBanner() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.55, ease: 'easeOut' }}
-          className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-card via-card to-primary/10 p-8 lg:p-12"
+          className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 lg:p-12"
         >
-          <div aria-hidden="true" className="grid-backdrop pointer-events-none absolute inset-0" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-primary/20 blur-3xl"
-          />
-
-          <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
             <div>
               <Badge className="bg-primary text-primary-foreground">FOR BUSINESS</Badge>
-              <h2 className="mt-4 font-display text-3xl font-bold uppercase lg:text-4xl">
+              <h2 className="mt-4 text-3xl font-bold tracking-tight lg:text-4xl">
                 Corporate &amp; Bulk Orders
               </h2>
               <p className="mt-4 max-w-xl text-muted-foreground">
@@ -62,8 +56,8 @@ export default function B2bBanner() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-background/70 p-6 backdrop-blur">
-              <div className="divide-y divide-white/10">
+            <div className="rounded-xl border border-border bg-muted/60 p-6">
+              <div className="divide-y divide-border">
                 {specRows.map((row) => (
                   <div key={row.label} className="flex items-center justify-between py-3 text-sm">
                     <span className="text-muted-foreground">{row.label}</span>
@@ -73,7 +67,7 @@ export default function B2bBanner() {
               </div>
               <Button
                 onClick={() => navigate('quote')}
-                className="glow-primary mt-5 w-full font-semibold uppercase tracking-wide"
+                className="mt-5 w-full font-semibold"
               >
                 Request Bulk Quote
               </Button>

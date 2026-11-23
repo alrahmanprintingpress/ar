@@ -5,6 +5,7 @@ import { motion, type Variants } from 'framer-motion'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { IMAGE_VERSION } from '@/lib/constants'
 import { useAppStore } from '@/lib/store'
 
 interface PortfolioItem {
@@ -16,37 +17,37 @@ interface PortfolioItem {
 
 const items: PortfolioItem[] = [
   {
-    src: '/images/portfolio/screen-print.png',
+    src: `/images/portfolio/screen-print.png${IMAGE_VERSION}`,
     title: 'Neon Nights Tour Merch',
     method: 'Screen Printing',
     aspect: 'aspect-square',
   },
   {
-    src: '/images/portfolio/sublimation.png',
+    src: `/images/portfolio/sublimation.png${IMAGE_VERSION}`,
     title: 'City Football Club Kits',
     method: 'Sublimation',
     aspect: 'aspect-[2/3]',
   },
   {
-    src: '/images/portfolio/streetwear.png',
+    src: `/images/portfolio/streetwear.png${IMAGE_VERSION}`,
     title: 'Dhaka Street Collective Drop',
     method: 'Screen Printing',
     aspect: 'aspect-[16/10]',
   },
   {
-    src: '/images/portfolio/corporate-polo.png',
+    src: `/images/portfolio/corporate-polo.png${IMAGE_VERSION}`,
     title: 'TechCorp Annual Retreat',
     method: 'Embroidery',
     aspect: 'aspect-[8/7]',
   },
   {
-    src: '/images/portfolio/heat-transfer.png',
+    src: `/images/portfolio/heat-transfer.png${IMAGE_VERSION}`,
     title: 'University Society Hoodies',
     method: 'DTF',
     aspect: 'aspect-[9/16]',
   },
   {
-    src: '/images/portfolio/caps.png',
+    src: `/images/portfolio/caps.png${IMAGE_VERSION}`,
     title: 'Brew House Staff Caps',
     method: 'Embroidery',
     aspect: 'aspect-[4/5]',
@@ -76,10 +77,10 @@ export default function Portfolio() {
           transition={{ duration: 0.55, ease: 'easeOut' }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             Past Projects
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Fresh Off The Press
           </h2>
           <p className="mt-4 text-muted-foreground">
@@ -97,24 +98,22 @@ export default function Portfolio() {
           {items.map((item) => (
             <motion.div key={item.title} variants={fadeUp} className="masonry-item">
               <figure
-                className={`group relative overflow-hidden rounded-xl border border-white/10 ${item.aspect}`}
+                className="group overflow-hidden rounded-xl border border-border bg-card transition hover:border-primary/40 hover:shadow-md"
               >
-                <Image
-                  src={item.src}
-                  alt={item.title}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
-                />
-                <figcaption className="absolute bottom-4 left-4 right-4">
-                  <h3 className="font-semibold">{item.title}</h3>
+                <div className={`relative overflow-hidden ${item.aspect}`}>
+                  <Image
+                    src={item.src}
+                    alt={item.title}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <figcaption className="flex items-center justify-between gap-2 p-4">
+                  <h3 className="truncate text-sm font-semibold">{item.title}</h3>
                   <Badge
                     variant="secondary"
-                    className="mt-2 border-0 bg-primary/90 text-xs text-primary-foreground"
+                    className="shrink-0 border-0 bg-primary/10 text-[10px] text-primary"
                   >
                     {item.method}
                   </Badge>
@@ -135,7 +134,7 @@ export default function Portfolio() {
             variant="outline"
             size="lg"
             onClick={() => navigate('store')}
-            className="font-semibold uppercase tracking-wide"
+            className="font-semibold"
           >
             Shop our retail drops
           </Button>

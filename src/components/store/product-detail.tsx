@@ -100,7 +100,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
         className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center"
       >
         <PackageX className="size-12 text-muted-foreground/40" />
-        <p className="font-display text-2xl uppercase">Product not found</p>
+        <p className="text-2xl font-bold tracking-tight">Product not found</p>
         <p className="text-sm text-muted-foreground">This drop may have sold out or moved.</p>
         <Button variant="outline" onClick={() => navigate('store')}>
           Back to store
@@ -179,7 +179,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4 }}
-              className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-card"
+              className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-card"
             >
               <Image
                 src={product.imageUrl}
@@ -211,7 +211,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                 {product.category}
               </p>
-              <h1 className="font-display text-3xl uppercase lg:text-4xl">{product.name}</h1>
+              <h1 className="text-3xl lg:text-4xl font-bold tracking-tight">{product.name}</h1>
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-0.5" aria-hidden="true">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -264,7 +264,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
                       'size-9 rounded-full border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                       c === color
                         ? 'border-primary ring-2 ring-inset ring-background'
-                        : 'border-white/20 hover:border-white/50'
+                        : 'border-border hover:border-foreground/40'
                     )}
                   />
                 ))}
@@ -285,7 +285,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
                       'rounded-md border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                       s === size
                         ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-white/15 text-foreground hover:border-primary/50'
+                        : 'border-border bg-card text-foreground hover:border-primary/50'
                     )}
                   >
                     {s}
@@ -333,7 +333,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button
                 size="lg"
-                className="flex-1 font-semibold uppercase tracking-wide"
+                className="flex-1 font-semibold"
                 onClick={handleAddToCart}
                 disabled={outOfStock}
               >
@@ -342,7 +342,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
               <Button
                 size="lg"
                 variant="outline"
-                className="flex-1 font-semibold uppercase tracking-wide"
+                className="flex-1 font-semibold"
                 onClick={handleBuyNow}
                 disabled={outOfStock}
               >
@@ -351,7 +351,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
             </div>
 
             {/* Trust row */}
-            <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-4">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-4">
               {TRUST_ITEMS.map(({ icon: Icon, label }) => (
                 <span key={label} className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Icon className="size-4 text-primary" /> {label}
@@ -360,8 +360,8 @@ export default function ProductDetail({ products }: ProductDetailProps) {
             </div>
 
             {/* Fabric & Care */}
-            <Accordion type="single" collapsible className="rounded-xl border border-white/10 bg-card px-4">
-              <AccordionItem value="fabric-care" className="border-white/10">
+            <Accordion type="single" collapsible className="rounded-xl border border-border bg-card px-4">
+              <AccordionItem value="fabric-care" className="border-border">
                 <AccordionTrigger className="text-sm font-medium hover:no-underline">
                   Fabric &amp; Care
                 </AccordionTrigger>
@@ -380,7 +380,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
         {/* Related products */}
         {related.length > 0 && (
           <div className="mt-10 space-y-4">
-            <h2 className="font-display text-xl uppercase">You May Also Like</h2>
+            <h2 className="text-xl font-bold tracking-tight">You May Also Like</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {related.map((p) => (
                 <button
@@ -392,7 +392,7 @@ export default function ProductDetail({ products }: ProductDetailProps) {
                   }}
                   className="group text-left focus-visible:outline-none"
                 >
-                  <div className="relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-card">
+                  <div className="relative aspect-square overflow-hidden rounded-lg border border-border bg-card">
                     <Image
                       src={p.imageUrl}
                       alt={p.name}

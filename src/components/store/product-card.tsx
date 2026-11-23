@@ -55,12 +55,12 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
       aria-label={`View ${product.name}`}
       onClick={open}
       onKeyDown={handleKeyDown}
-      className="group relative cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-card transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.4) }}
     >
-      <div className="relative aspect-square">
+      <div className="relative aspect-square bg-muted">
         <Image
           src={product.imageUrl}
           alt={product.name}
@@ -92,7 +92,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           onKeyDown={(e: ReactKeyboardEvent<HTMLButtonElement>) => e.stopPropagation()}
           aria-label={`Add ${product.name} to cart`}
           disabled={outOfStock}
-          className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 transition duration-200 hover:bg-primary/90 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-100 transition duration-200 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus className="size-4" />
         </button>

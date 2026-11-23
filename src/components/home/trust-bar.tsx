@@ -18,7 +18,7 @@ const stats: Stat[] = [
 
 export default function TrustBar() {
   return (
-    <section aria-label="Company statistics" className="border-y border-white/10 bg-card/50">
+    <section aria-label="Company statistics" className="border-y border-border bg-card">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, index) => (
@@ -31,7 +31,7 @@ export default function TrustBar() {
               className="flex flex-col items-center gap-1.5 py-6 text-center"
             >
               <stat.icon aria-hidden="true" className="size-5 text-primary" />
-              <span className="font-display text-3xl font-bold text-ink-gradient lg:text-4xl">
+              <span className="text-3xl font-bold text-primary lg:text-4xl">
                 {stat.value}
               </span>
               <span className="text-sm text-muted-foreground">{stat.label}</span>

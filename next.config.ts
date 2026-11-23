@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  images: {
+    // Allow local /images/** assets including cache-busting query strings (?v=2)
+    localPatterns: [
+      {
+        pathname: "/images/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

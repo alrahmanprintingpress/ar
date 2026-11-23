@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import AppShell from '@/components/app-shell'
+import { IMAGE_VERSION } from '@/lib/constants'
 import type { Product } from '@/lib/types'
 
 // Products change with stock levels and new drops — always render fresh
@@ -18,7 +19,7 @@ export default async function Page() {
     price: r.price,
     compareAtPrice: r.compareAtPrice,
     category: r.category,
-    imageUrl: r.imageUrl,
+    imageUrl: `${r.imageUrl}${IMAGE_VERSION}`,
     colors: JSON.parse(r.colors) as string[],
     sizes: JSON.parse(r.sizes) as string[],
     stock: r.stock,

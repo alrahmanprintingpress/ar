@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Search, SearchX } from 'lucide-react'
 
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { CATEGORIES } from '@/lib/constants'
+import { useAppStore } from '@/lib/store'
 import type { Product } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -25,9 +26,14 @@ interface StoreViewProps {
 }
 
 export default function StoreView({ products }: StoreViewProps) {
+  const storeSearch = useAppStore((s) => s.storeSearch)
   const [category, setCategory] = useState<string>('All')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(storeSearch)
   const [sort, setSort] = useState<SortKey>('featured')
+
+  useEffect(() => {
+    setSearch(storeSearch)
+  }, [storeSearch])
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -73,7 +79,7 @@ export default function StoreView({ products }: StoreViewProps) {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
           B2C Retail Store
         </p>
-        <h1 className="font-display text-4xl uppercase">Exclusive Drops</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Exclusive Drops</h1>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
           Our own designs, printed in-house and capped at 50&ndash;100 pieces per run. When a drop
           sells out, it&apos;s gone for good.
@@ -93,7 +99,7 @@ export default function StoreView({ products }: StoreViewProps) {
                 'rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 category === cat
                   ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-white/10 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                  : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
               )}
             >
               {cat}
@@ -135,10 +141,10 @@ export default function StoreView({ products }: StoreViewProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.4 }}
-          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 py-16 text-center"
+          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-16 text-center"
         >
           <SearchX className="size-12 text-muted-foreground/40" />
-          <p className="font-display text-xl uppercase">No products match</p>
+          <p className="text-xl font-bold tracking-tight">No products match</p>
           <p className="text-sm text-muted-foreground">Try a different search term or category.</p>
           <Button variant="outline" onClick={resetFilters} className="mt-2">
             Reset filters
