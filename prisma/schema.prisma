@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DIRECT_URL="postgresql://postgres.qdpgsnoabofrbwezojca:k7dJsQ@Nz9D3Y*E@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres"")
 }
 
 // ---------------------------------------------------------------------------
