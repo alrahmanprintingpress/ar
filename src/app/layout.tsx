@@ -136,7 +136,7 @@ const localBusinessJsonLd = {
   paymentAccepted: "Cash on Delivery, Bank Transfer",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Plot 42, Industrial Estate, Kot Lakhpat",
+    streetAddress: "Plot 548, Block C Pak-Arab Housing Scheme, Lahore, Pakistan",
     addressLocality: "Lahore",
     addressRegion: "Punjab",
     addressCountry: "PK",

@@ -1,10 +1,10 @@
-'use client'
+"use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from 'react'
-import { Menu, Printer, Search, ShoppingBag } from 'lucide-react'
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { Menu, Printer, Search, ShoppingBag } from "lucide-react";
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -12,52 +12,52 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet'
-import ThemeToggle from '@/components/theme-toggle'
-import { useAppStore, cartCount } from '@/lib/store'
-import { goToSection } from '@/lib/anchor'
-import type { View } from '@/lib/types'
+} from "@/components/ui/sheet";
+import ThemeToggle from "@/components/theme-toggle";
+import { useAppStore, cartCount } from "@/lib/store";
+import { goToSection } from "@/lib/anchor";
+import type { View } from "@/lib/types";
 
 const NAV_ITEMS: { label: string; view: View }[] = [
-  { label: 'Home', view: 'home' },
-  { label: 'Retail Store', view: 'store' },
-  { label: 'Bulk Orders', view: 'quote' },
-  { label: 'Contact', view: 'contact' },
-]
+  { label: "Home", view: "home" },
+  // { label: 'Retail Store', view: 'store' },
+  { label: "Bulk Orders", view: "quote" },
+  { label: "Contact", view: "contact" },
+];
 
 export default function Header() {
-  const view = useAppStore((s) => s.view)
-  const navigate = useAppStore((s) => s.navigate)
-  const setCartOpen = useAppStore((s) => s.setCartOpen)
-  const setStoreSearch = useAppStore((s) => s.setStoreSearch)
-  const items = useAppStore((s) => s.items)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [query, setQuery] = useState('')
+  const view = useAppStore((s) => s.view);
+  const navigate = useAppStore((s) => s.navigate);
+  const setCartOpen = useAppStore((s) => s.setCartOpen);
+  const setStoreSearch = useAppStore((s) => s.setStoreSearch);
+  const items = useAppStore((s) => s.items);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [query, setQuery] = useState("");
   // Cart count comes from the persisted (localStorage) store — wait for
   // hydration before rendering it to avoid a server/client mismatch.
-  const emptySubscribe = () => () => {}
+  const emptySubscribe = () => () => {};
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
-  )
-  const count = mounted ? cartCount(items) : 0
+    () => false,
+  );
+  const count = mounted ? cartCount(items) : 0;
 
   const go = (target: View) => {
-    setMobileOpen(false)
-    navigate(target)
-  }
+    setMobileOpen(false);
+    navigate(target);
+  };
 
   const services = () => {
-    setMobileOpen(false)
-    goToSection('services')
-  }
+    setMobileOpen(false);
+    goToSection("services");
+  };
 
   const submitSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setStoreSearch(query.trim())
-    navigate('store')
-  }
+    e.preventDefault();
+    setStoreSearch(query.trim());
+    navigate("store");
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-md">
@@ -66,7 +66,7 @@ export default function Header() {
         {/* Brand */}
         <button
           type="button"
-          onClick={() => go('home')}
+          onClick={() => go("home")}
           className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none"
           aria-label="Al-Rahman Printing Press — go to homepage"
         >
@@ -114,7 +114,7 @@ export default function Header() {
             type="button"
             size="sm"
             className="hidden font-semibold lg:inline-flex"
-            onClick={() => go('quote')}
+            onClick={() => go("quote")}
           >
             <Printer className="size-4" aria-hidden="true" />
             Bulk Quote
@@ -124,7 +124,7 @@ export default function Header() {
             type="button"
             onClick={() => setCartOpen(true)}
             className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
+            aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`}
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
             {count > 0 && (
@@ -145,14 +145,22 @@ export default function Header() {
                 <Menu className="size-5" aria-hidden="true" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 border-border bg-card p-0">
+            <SheetContent
+              side="right"
+              className="w-72 border-border bg-card p-0"
+            >
               <SheetHeader className="border-b border-border p-4 text-left">
-                <SheetTitle className="text-lg font-bold tracking-tight">Menu</SheetTitle>
+                <SheetTitle className="text-lg font-bold tracking-tight">
+                  Menu
+                </SheetTitle>
                 <SheetDescription className="sr-only">
                   Site navigation menu
                 </SheetDescription>
               </SheetHeader>
-              <nav className="flex flex-col gap-1 p-3" aria-label="Mobile navigation">
+              <nav
+                className="flex flex-col gap-1 p-3"
+                aria-label="Mobile navigation"
+              >
                 {NAV_ITEMS.map((item) => (
                   <button
                     key={item.view}
@@ -160,8 +168,8 @@ export default function Header() {
                     onClick={() => go(item.view)}
                     className={`rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                       view === item.view
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     }`}
                   >
                     {item.label}
@@ -184,7 +192,7 @@ export default function Header() {
                   <Button
                     type="button"
                     className="w-full font-semibold"
-                    onClick={() => go('quote')}
+                    onClick={() => go("quote")}
                   >
                     <Printer className="size-4" aria-hidden="true" />
                     Get Bulk Quote
@@ -209,8 +217,8 @@ export default function Header() {
               onClick={() => go(item.view)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 view === item.view
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               {item.label}
@@ -229,5 +237,5 @@ export default function Header() {
         </div>
       </nav>
     </header>
-  )
+  );
 }
