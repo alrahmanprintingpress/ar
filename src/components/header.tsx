@@ -20,7 +20,7 @@ import type { View } from "@/lib/types";
 
 const NAV_ITEMS: { label: string; view: View }[] = [
   { label: "Home", view: "home" },
-  // { label: 'Retail Store', view: 'store' },
+  { label: "Retail Store", view: "store" },
   { label: "Bulk Orders", view: "quote" },
   { label: "Contact", view: "contact" },
 ];
