@@ -4,8 +4,8 @@ import type { Product } from "@/lib/types";
 
 import Hero from "./hero";
 import CeoMessage from "./ceo-message";
-import TrustBar from "./trust-bar";
 import Services from "./services";
+import TrustBar from "./trust-bar";
 import Portfolio from "./portfolio";
 import Process from "./process";
 import B2bBanner from "./b2b-banner";
@@ -18,8 +18,8 @@ export default function HomePage({ products }: { products: Product[] }) {
     <main>
       <Hero />
       <CeoMessage />
-      <TrustBar />
       <Services />
+      <TrustBar />
       <Portfolio />
       <Process />
       <B2bBanner />
