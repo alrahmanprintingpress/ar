@@ -18,7 +18,7 @@ import ContactSection from "@/components/contact/contact-section";
 import PaymentPendingOverlay from "@/components/payment-pending-overlay";
 
 // Flag to toggle hold: true = payment notice, false = normal website
-const IS_PAYMENT_PENDING = true;
+const IS_PAYMENT_PENDING = false;
 
 export default function AppShell({ products }: { products: Product[] }) {
   const view = useAppStore((s) => s.view);
